@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { CalendarDays, ChevronDown, MapPin, Search, Users } from 'lucide-react';
+import { CalendarDays, ChevronDown, MapPin, Search } from 'lucide-react';
 
 const AVAILABLE_CITIES = ['Valencia', 'Lecheria', 'Chiciriviche', 'Tinaquillo'];
 
@@ -11,9 +11,7 @@ export const SearchTab = () => {
   
   // State Management
   const [cityOpen, setCityOpen] = useState(false);
-  const [guestOpen, setGuestOpen] = useState(false);
   const [selectedCity, setSelectedCity] = useState('');
-  const [guests, setGuests] = useState(1);
   const [dates, setDates] = useState({ checkIn: '', checkOut: '' });
   const [searchError, setSearchError] = useState('');
   const today = new Date();
@@ -38,7 +36,6 @@ export const SearchTab = () => {
       city: selectedCity,
       checkIn: dates.checkIn,
       checkOut: dates.checkOut,
-      guests: String(guests),
     });
 
     navigate(`/catalog?${params.toString()}`);
@@ -52,7 +49,7 @@ export const SearchTab = () => {
       <div className="relative min-w-0">
         <button
           type="button"
-          onClick={() => { setCityOpen(!cityOpen); setGuestOpen(false); }}
+          onClick={() => { setCityOpen(!cityOpen); }}
           aria-expanded={cityOpen}
           aria-controls="city-options"
           className="flex min-h-19 w-full cursor-pointer flex-col justify-center px-4 py-3 text-left transition-colors hover:bg-slate-50 focus-visible:relative sm:px-5"
@@ -117,62 +114,7 @@ export const SearchTab = () => {
         </div>
       </div>
 
-      {/* 3. Guest Selector */}
-      {/* <div className="relative min-w-0">
-        <button
-          type="button"
-          onClick={() => { setGuestOpen(!guestOpen); setCityOpen(false); }}
-          aria-expanded={guestOpen}
-          aria-controls="guest-options"
-          className="flex min-h-19 w-full cursor-pointer flex-col justify-center px-4 py-3 text-left transition-colors hover:bg-slate-50 focus-visible:relative sm:px-5"
-        >
-          <span className="flex w-full items-center gap-2 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500">
-            <Users size={14} strokeWidth={2} aria-hidden="true" />
-            {t('search.guests')}
-          </span>
-          <span className="mt-1 flex w-full items-center justify-between gap-2 text-sm font-medium text-slate-900 sm:text-base">
-            <span>{guests} {guests === 1 ? t('search.guest') : t('search.guests_plural')}</span>
-            <ChevronDown size={16} className={`shrink-0 text-slate-400 transition-transform ${guestOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
-          </span>
-        </button>
-        {guestOpen && (
-          <div id="guest-options" className="absolute top-full left-0 z-50 mt-2 w-full rounded-xl border border-black/10 bg-white p-4 shadow-2xl ring-1 ring-black/5 sm:w-56 md:left-auto md:right-0">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-widest text-slate-600">
-                {t('search.how_many')}
-              </span>
-              <div className="flex items-center gap-3">
-                <button
-                  type="button"
-                  aria-label="Decrease guest count"
-                  onClick={() => setGuests(Math.max(1, guests - 1))}
-                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-slate-300 text-slate-700 hover:border-slate-400 hover:bg-slate-100"
-                >
-                  -
-                </button>
-                <span className="text-base font-bold text-slate-900">{guests}</span>
-                <button
-                  type="button"
-                  aria-label="Increase guest count"
-                  onClick={() => setGuests(guests + 1)}
-                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-slate-300 text-slate-700 hover:border-slate-400 hover:bg-slate-100"
-                >
-                  +
-                </button>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={() => setGuestOpen(false)}
-              className="mt-5 w-full rounded-md bg-slate-900 py-2 text-xs font-bold uppercase tracking-[0.2em] text-white hover:bg-slate-800 active:scale-95"
-            >
-              {t('search.done')}
-            </button>
-          </div>
-        )}
-      </div> */}
-
-      {/* 4. Search Button */}
+      {/* 3. Search Button */}
       <div className="relative flex w-full flex-col p-2 md:w-auto md:p-0">
         <button onClick={handleSearch} className="flex min-h-4 w-full items-center justify-center gap-2 rounded-xl  px-5 py-3 text-xs font-bold uppercase tracking-[0.16em] text-slate-900 transition-all hover:bg-slate-800 hover:text-white active:scale-[0.98] md:h-full md:min-h-0 md:rounded-l-none md:rounded-r-xl md:px-6">
           <Search size={16} strokeWidth={2.5} aria-hidden="true" />
