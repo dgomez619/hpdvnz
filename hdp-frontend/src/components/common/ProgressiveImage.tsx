@@ -7,6 +7,7 @@ interface ProgressiveImageProps {
   className?: string;
   imageClassName?: string;
   loading?: 'eager' | 'lazy';
+  fit?: 'contain' | 'cover';
   onClick?: () => void;
 }
 
@@ -21,6 +22,7 @@ export const ProgressiveImage = ({
   className = '',
   imageClassName = '',
   loading = 'lazy',
+  fit = 'cover',
   onClick,
 }: ProgressiveImageProps) => {
   const [loadedSrc, setLoadedSrc] = useState<string>();
@@ -28,6 +30,7 @@ export const ProgressiveImage = ({
   const isLoaded = Boolean(src && loadedSrc === src);
   const hasError = !src || failedSrc === src;
 
+  const fitClass = fit === 'cover' ? 'object-cover' : 'object-contain';
   const isInteractive = Boolean(onClick);
 
   return (
@@ -42,7 +45,7 @@ export const ProgressiveImage = ({
           src={previewSrc}
           alt=""
           aria-hidden="true"
-          className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ${isLoaded ? 'opacity-0' : 'opacity-100'} ${imageClassName}`}
+          className={`absolute inset-0 h-full w-full ${fitClass} transition-opacity duration-500 ${isLoaded ? 'opacity-0' : 'opacity-100'} ${imageClassName}`}
         />
       ) : null}
 
@@ -54,7 +57,7 @@ export const ProgressiveImage = ({
           decoding="async"
           onLoad={() => setLoadedSrc(src)}
           onError={() => setFailedSrc(src)}
-          className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-500 motion-reduce:transition-none ${isLoaded ? 'opacity-100' : 'opacity-0'} ${imageClassName}`}
+          className={`absolute inset-0 h-full w-full ${fitClass} transition-opacity duration-500 motion-reduce:transition-none ${isLoaded ? 'opacity-100' : 'opacity-0'} ${imageClassName}`}
         />
       ) : null}
 

@@ -396,7 +396,6 @@ export const AdminDashboard = () => {
                                   src={prop.images[0]}
                                   alt=""
                                   className="h-10 w-10 shrink-0 rounded-lg"
-                                  imageClassName="object-cover"
                                 />
                                 <span className="text-sm font-medium text-white">{getLocalizedTitle(prop)}</span>
                               </div>
@@ -444,7 +443,7 @@ export const AdminDashboard = () => {
                       src={service.image}
                       alt={service.title_es}
                       className="h-full w-full"
-                      imageClassName="object-cover opacity-60 transition-opacity group-hover:opacity-100"
+                      imageClassName="opacity-60 transition-opacity group-hover:opacity-100"
                     />
                     <div className="absolute top-4 right-4 flex gap-2">
                        <button onClick={() => { setSelectedService(service); setIsServiceModalOpen(true); }} className="bg-black/50 backdrop-blur-md p-2 rounded-lg text-white hover:bg-white hover:text-black transition-all">

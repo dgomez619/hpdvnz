@@ -118,7 +118,7 @@ export const SearchTab = () => {
       </div>
 
       {/* 3. Guest Selector */}
-      <div className="relative min-w-0">
+      {/* <div className="relative min-w-0">
         <button
           type="button"
           onClick={() => { setGuestOpen(!guestOpen); setCityOpen(false); }}
@@ -170,11 +170,11 @@ export const SearchTab = () => {
             </button>
           </div>
         )}
-      </div>
+      </div> */}
 
       {/* 4. Search Button */}
       <div className="relative flex w-full flex-col p-2 md:w-auto md:p-0">
-        <button onClick={handleSearch} className="flex min-h-14 w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-6 py-4 text-xs font-bold uppercase tracking-[0.16em] text-white transition-all hover:bg-slate-800 active:scale-[0.98] md:h-full md:min-h-0 md:rounded-l-none md:rounded-r-xl md:px-8">
+        <button onClick={handleSearch} className="flex min-h-4 w-full items-center justify-center gap-2 rounded-xl  px-5 py-3 text-xs font-bold uppercase tracking-[0.16em] text-slate-900 transition-all hover:bg-slate-800 hover:text-white active:scale-[0.98] md:h-full md:min-h-0 md:rounded-l-none md:rounded-r-xl md:px-6">
           <Search size={16} strokeWidth={2.5} aria-hidden="true" />
           {t('search.button')}
         </button>

@@ -34,7 +34,7 @@ export const PropertyCard = ({ property, searchParams }: PropertyCardProps) => {
       className="group cursor-pointer block"
     >
       {/* Image Container */}
-      <div className="relative aspect-4/5 overflow-hidden rounded-sm">
+      <div className="relative aspect-3/2 overflow-hidden rounded-sm">
         <ProgressiveImage
           src={property.images?.[0]}
           alt={displayTitle}

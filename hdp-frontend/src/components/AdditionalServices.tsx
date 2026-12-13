@@ -68,11 +68,11 @@ export const AdditionalServices = () => {
           <p className="mt-6 text-lg text-slate-500 font-light leading-relaxed">
             {t('services.page_subtitle')}
           </p>
-          <div className="mt-8 inline-block border border-slate-200 px-4 py-2 rounded-full">
+          {/* <div className="mt-8 inline-block border border-slate-200 px-4 py-2 rounded-full">
             <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
               {t('services.exclusive_badge')}
             </p>
-          </div>
+          </div> */}
         </header>
 
         {/* Services Grid */}

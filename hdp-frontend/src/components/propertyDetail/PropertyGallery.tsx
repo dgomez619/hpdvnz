@@ -27,7 +27,7 @@ export const PropertyGallery = ({ images, onImageClick, isLoading = false }: Gal
           DESKTOP: 5-image Mosaic using 12-column grid 
       */}
       <div
-        className="relative grid aspect-4/5 grid-cols-1 gap-2 overflow-hidden rounded-xl sm:aspect-3/2 md:aspect-16/7 md:grid-cols-4 md:grid-rows-2 md:rounded-2xl"
+        className="relative grid aspect-3/2 grid-cols-1 gap-2 overflow-hidden rounded-xl bg-slate-100 md:aspect-3/1 md:grid-cols-4 md:grid-rows-2 md:rounded-2xl"
         aria-busy={isLoading}
       >
         

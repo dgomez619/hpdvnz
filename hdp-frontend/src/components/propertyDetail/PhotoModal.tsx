@@ -52,8 +52,7 @@ export const PhotoModal = ({ images, currentIndex, onClose, onNext, onPrev }: Ph
   };
 
   return (
-    <div ref={dialogRef} role="dialog" aria-modal="true" aria-label="Property photo gallery" tabIndex={-1} className="fixed inset-0 z-100 flex items-center justify-center bg-black/95 backdrop-blur-sm transition-all animate-in fade-in duration-300">
-      
+    <div ref={dialogRef} role="dialog" aria-modal="true" aria-label="Property photo gallery" tabIndex={-1} className="fixed inset-0 z-100 flex items-center justify-center bg-black transition-all animate-in fade-in duration-300">
       {/* Close Button */}
       <button
         type="button"
@@ -84,8 +83,8 @@ export const PhotoModal = ({ images, currentIndex, onClose, onNext, onPrev }: Ph
           src={images[currentIndex]} 
           alt={`View ${currentIndex + 1}`}
           loading="eager"
+          fit="contain"
           className="h-full w-full"
-          imageClassName="object-contain"
         />
       </div>
 

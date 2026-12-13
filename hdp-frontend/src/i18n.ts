@@ -147,7 +147,7 @@ i18n
                         beaches_title: "Coastal Escapes",
                         beaches_desc: "Private day trips to Venezuela's most pristine beaches and crystal-clear keys.",
                         inquire_now: "Inquire for Details",
-                        currently_unavailable: "Currently unavailable"
+                        currently_unavailable: "Currently unavailable",
                     },
                     about: {
                         subtitle: "Our Philosophy",

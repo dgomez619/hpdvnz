@@ -34,7 +34,7 @@ export const Navbar = () => {
       }`}>
         <div className="mx-auto flex max-w-7xl items-center justify-between">
           
-          <Link to="/" className={`z-50 text-lg font-bold tracking-[0.2em] transition-colors duration-500 ${
+          <Link to="/" className={`z-50 text-base font-bold tracking-[0.2em] transition-colors duration-500 sm:text-lg ${
             (isNavbarActive && !menuOpen) ? 'text-slate-900' : (menuOpen ? 'text-slate-900' : 'text-white')
           }`}>
             HOSPEDAJE<span className="font-light opacity-60"> POR  DIAS</span>
