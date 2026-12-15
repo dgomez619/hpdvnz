@@ -42,6 +42,17 @@ i18n
                         invalid_date_range: "Check-out must be after check-in.",
                         placeholder_all_locations: "All Locations"
                     },
+                    whatsapp: {
+                        open: "Chat on WhatsApp",
+                        close: "Close",
+                        title: "Chat with us on WhatsApp",
+                        subtitle: "Tell us where and when you want to stay.",
+                        send: "Send via WhatsApp",
+                        message_intro: "Hello! I'd like to check availability for a stay.",
+                        message_label: "Message (optional)",
+                        message_placeholder: "Anything else we should know?",
+                        message_property: "Property I'm viewing"
+                    },
                     properties: {
                         title: "The Collection",
                         subtitle: "Fully equipped accommodation for a pleasant and safe stay.",
@@ -210,6 +221,17 @@ i18n
                         complete_fields: "Selecciona una ciudad y ambas fechas.",
                         invalid_date_range: "La salida debe ser posterior a la llegada.",
                         placeholder_all_locations: "Todas las Ubicaciones"
+                    },
+                    whatsapp: {
+                        open: "Chatear por WhatsApp",
+                        close: "Cerrar",
+                        title: "Escríbenos por WhatsApp",
+                        subtitle: "Cuéntanos dónde y cuándo quieres hospedarte.",
+                        send: "Enviar por WhatsApp",
+                        message_intro: "¡Hola! Me gustaría consultar disponibilidad para una estadía.",
+                        message_label: "Mensaje (opcional)",
+                        message_placeholder: "¿Algo más que debamos saber?",
+                        message_property: "Propiedad que estoy viendo"
                     },
                     properties: {
                         title: "La Colección",

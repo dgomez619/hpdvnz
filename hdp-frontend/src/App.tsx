@@ -11,6 +11,7 @@ import { ScrollToTop } from './components/ScrollToTop';
 import { AboutUs } from './components/AboutUs';
 import { ProtectedRoute } from './components/admin/ProtectedRoute';
 import { WelcomeModal } from './components/WelcomeModal';
+import { WhatsAppFloat } from './components/WhatsAppFloat';
 
 const AdminLogin = lazy(() =>
   import('./components/admin/AdminLogin').then((m) => ({ default: m.AdminLogin }))
@@ -78,6 +79,7 @@ const AppContent = () => {
     <div className="relative min-h-screen bg-white font-sans text-slate-900">
       {!isAdminPage && <Navbar />}
       {!isAdminPage && <WelcomeModal isOpen={showWelcomeModal} onClose={dismissWelcomeModal} />}
+      {!isAdminPage && <WhatsAppFloat />}
 
       <Routes>
         {/* Public Routes */}

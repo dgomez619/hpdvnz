@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
+import { AVAILABLE_CITIES } from '../data/cities';
+import { getTodayISO } from '../utils/dates';
 import { CalendarDays, ChevronDown, MapPin, Search } from 'lucide-react';
-
-const AVAILABLE_CITIES = ['Valencia', 'Lecheria', 'Chiciriviche', 'Tinaquillo'];
 
 export const SearchTab = () => {
   const { t } = useTranslation();
@@ -14,12 +14,7 @@ export const SearchTab = () => {
   const [selectedCity, setSelectedCity] = useState('');
   const [dates, setDates] = useState({ checkIn: '', checkOut: '' });
   const [searchError, setSearchError] = useState('');
-  const today = new Date();
-  const minimumDate = [
-    today.getFullYear(),
-    String(today.getMonth() + 1).padStart(2, '0'),
-    String(today.getDate()).padStart(2, '0'),
-  ].join('-');
+  const minimumDate = getTodayISO();
 
   const handleSearch = () => {
     if (!selectedCity || !dates.checkIn || !dates.checkOut) {

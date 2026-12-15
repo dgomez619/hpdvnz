@@ -75,7 +75,7 @@ export const PhotoModal = ({ images, currentIndex, onClose, onNext, onPrev }: Ph
 
       {/* Main Image Container */}
       <div
-        className="relative h-[75dvh] w-[90vw] max-w-6xl touch-pan-y select-none sm:h-[85dvh]"
+        className="relative h-[75dvh] w-[90vw] max-w-6xl touch-pan-y select-none sm:h-[85dvh] bg-black"
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
       >
@@ -84,6 +84,7 @@ export const PhotoModal = ({ images, currentIndex, onClose, onNext, onPrev }: Ph
           alt={`View ${currentIndex + 1}`}
           loading="eager"
           fit="contain"
+          dark
           className="h-full w-full"
         />
       </div>

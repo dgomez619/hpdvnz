@@ -8,6 +8,7 @@ interface ProgressiveImageProps {
   imageClassName?: string;
   loading?: 'eager' | 'lazy';
   fit?: 'contain' | 'cover';
+  dark?: boolean;
   onClick?: () => void;
 }
 
@@ -23,6 +24,7 @@ export const ProgressiveImage = ({
   imageClassName = '',
   loading = 'lazy',
   fit = 'cover',
+  dark = false,
   onClick,
 }: ProgressiveImageProps) => {
   const [loadedSrc, setLoadedSrc] = useState<string>();
@@ -35,10 +37,10 @@ export const ProgressiveImage = ({
 
   return (
     <div
-      className={`relative overflow-hidden bg-slate-100 ${isInteractive ? 'cursor-pointer' : ''} ${className}`}
+      className={`relative overflow-hidden ${dark ? 'bg-black' : 'bg-slate-100'} ${isInteractive ? 'cursor-pointer' : ''} ${className}`}
       onClick={onClick}
     >
-      {!isLoaded && !hasError && !previewSrc ? <div className="skeleton-shimmer absolute inset-0" aria-hidden="true" /> : null}
+      {!dark && !isLoaded && !hasError && !previewSrc ? <div className="skeleton-shimmer absolute inset-0" aria-hidden="true" /> : null}
 
       {previewSrc ? (
         <img
@@ -62,7 +64,7 @@ export const ProgressiveImage = ({
       ) : null}
 
       {hasError ? (
-        <div role="img" aria-label={alt} className="absolute inset-0 flex items-center justify-center bg-slate-100 px-4 text-center text-xs font-medium text-slate-400">
+        <div role="img" aria-label={alt} className={`absolute inset-0 flex items-center justify-center ${dark ? 'bg-black' : 'bg-slate-100'} px-4 text-center text-xs font-medium text-slate-400`}>
           Image unavailable
         </div>
       ) : null}

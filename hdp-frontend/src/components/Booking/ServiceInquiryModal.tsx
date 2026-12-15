@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { useModalFocus } from '../../utils/useModalFocus';
 import { useBotProtection, HONEYPOT_FIELD_NAME } from '../../utils/useBotProtection';
 import { TurnstileWidget } from '../TurnstileWidget';
+import { WHATSAPP_NUMBER } from '../../utils/whatsapp';
 
 interface Service {
   _id: string;
@@ -41,7 +42,6 @@ export const ServiceInquiryModal = ({ isOpen, onClose, service }: ServiceInquiry
   if (!isOpen) return null;
 
   const displayTitle = i18n.language === 'en' ? service.title_en : service.title_es;
-  const WHATSAPP_NUMBER = "1234567890"; // Reemplaza con tu número
   const turnstileRequired = Boolean(import.meta.env.VITE_TURNSTILE_SITE_KEY);
 
   const handleSubmit = async (e: React.FormEvent) => {
