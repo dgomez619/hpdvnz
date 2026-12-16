@@ -1,5 +1,7 @@
 // src/components/Admin/AdminInbox.tsx
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { CalendarDays, Check, ExternalLink, Inbox, Mail, MessageCircle, Send, Trash2, Users, X } from 'lucide-react';
+import { ForwardBookingModal } from './ForwardBookingModal';
 
 interface BookingProperty {
   _id: string;
@@ -7,6 +9,8 @@ interface BookingProperty {
   title_en?: string;
   images?: string[];
   slug?: string;
+  managerName?: string;
+  managerWhatsapp?: string;
 }
 
 type BookingStatus = 'pending' | 'approved' | 'denied' | 'cancelled';
@@ -23,6 +27,8 @@ interface BookingRequest {
   status: BookingStatus;
   propertyId: BookingProperty | string;
   createdAt?: string;
+  forwardedAt?: string | null;
+  forwardedToName?: string;
 }
 
 const statusStyles: Record<BookingStatus, string> = {
@@ -31,6 +37,28 @@ const statusStyles: Record<BookingStatus, string> = {
   denied: 'bg-rose-500/12 text-rose-300 border border-rose-400/20',
   cancelled: 'bg-slate-500/12 text-slate-300 border border-slate-400/20',
 };
+
+const statusLabels: Record<BookingStatus, string> = {
+  pending: 'Pendiente',
+  approved: 'Aprobada',
+  denied: 'Denegada',
+  cancelled: 'Cancelada',
+};
+
+type StatusFilter = 'all' | BookingStatus;
+
+const filterOptions: { value: StatusFilter; label: string }[] = [
+  { value: 'all', label: 'Todas' },
+  { value: 'pending', label: statusLabels.pending },
+  { value: 'approved', label: statusLabels.approved },
+  { value: 'denied', label: statusLabels.denied },
+  { value: 'cancelled', label: statusLabels.cancelled },
+];
+
+const sectionLabelClass = 'text-[10px] font-bold uppercase tracking-[0.24em] text-slate-500';
+const actionBaseClass =
+  'inline-flex min-h-10 items-center gap-2 rounded-lg border px-3.5 py-2 text-[11px] font-bold uppercase tracking-[0.14em] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 disabled:cursor-not-allowed disabled:opacity-40';
+const neutralActionClass = `${actionBaseClass} border-white/10 bg-white/3 text-slate-300 hover:border-white/20 hover:text-white`;
 
 const dateFormatter = new Intl.DateTimeFormat('es-VE', {
   day: '2-digit',
@@ -83,6 +111,16 @@ const formatRequestDate = (value?: string) => {
   return requestDateFormatter.format(parsedDate);
 };
 
+const getNights = (start: string, end: string) => {
+  const nights = Math.round((new Date(end).getTime() - new Date(start).getTime()) / 86_400_000);
+  return Number.isNaN(nights) || nights < 1 ? null : nights;
+};
+
+const getManager = (property: BookingProperty | string) => {
+  if (!property || typeof property === 'string' || !property.managerWhatsapp) return null;
+  return { name: property.managerName || '', whatsapp: property.managerWhatsapp };
+};
+
 const getWhatsAppHref = (whatsapp: string) => {
   const sanitizedPhone = whatsapp.replace(/[^\d]/g, '');
   return `https://wa.me/${sanitizedPhone}`;
@@ -91,6 +129,9 @@ const getWhatsAppHref = (whatsapp: string) => {
 export const AdminInbox = () => {
   const [requests, setRequests] = useState<BookingRequest[]>([]);
   const [loading, setLoading] = useState(true);
+  const [filter, setFilter] = useState<StatusFilter>('all');
+  const [forwardTarget, setForwardTarget] = useState<BookingRequest | null>(null);
+  const closeForward = useCallback(() => setForwardTarget(null), []);
 
   const fetchBookings = async () => {
     try {
@@ -122,6 +163,19 @@ export const AdminInbox = () => {
     fetchBookings();
   };
 
+  const handleForwarded = async (req: BookingRequest, managerName: string) => {
+    setForwardTarget(null);
+    await fetch(`${import.meta.env.VITE_API_URL}/api/bookings/${req._id}/forwarded`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-auth-token': localStorage.getItem('adminToken') || ''
+      },
+      body: JSON.stringify({ managerName })
+    });
+    fetchBookings();
+  };
+
   const handleDelete = async (id: string) => {
     const confirmed = window.confirm('¿Eliminar esta solicitud de reserva?');
     if (!confirmed) {
@@ -138,145 +192,216 @@ export const AdminInbox = () => {
   };
 
   if (loading) {
-    return <div className="p-8 text-white">Cargando solicitudes...</div>;
+    return <div className="p-8 text-slate-400">Cargando solicitudes...</div>;
   }
 
+  const pendingCount = requests.filter((req) => req.status === 'pending').length;
+  const countFor = (value: StatusFilter) =>
+    value === 'all' ? requests.length : requests.filter((req) => req.status === value).length;
+  const visibleRequests = filter === 'all' ? requests : requests.filter((req) => req.status === filter);
+
   return (
-    <div className="space-y-8 p-6 text-white">
-      <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+    <div className="space-y-6 p-6 text-white">
+      <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div>
           <p className="text-[11px] font-bold uppercase tracking-[0.32em] text-slate-500">Inbox</p>
           <h2 className="font-display text-3xl italic text-white">Solicitudes de Reserva</h2>
+          <p className="mt-1 text-sm text-slate-400">
+            {requests.length} solicitud{requests.length === 1 ? '' : 'es'}
+            {pendingCount > 0 ? ` · ${pendingCount} pendiente${pendingCount === 1 ? '' : 's'} de respuesta` : ''}
+          </p>
         </div>
-        <div className="rounded-2xl border border-white/10 bg-white/3 px-4 py-3 text-sm text-slate-400">
-          {requests.length} mensaje{requests.length === 1 ? '' : 's'} en bandeja
+
+        <div role="group" aria-label="Filtrar por estado" className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 md:mx-0 md:px-0 md:pb-0">
+          {filterOptions.map((option) => {
+            const isActive = filter === option.value;
+            return (
+              <button
+                key={option.value}
+                type="button"
+                aria-pressed={isActive}
+                onClick={() => setFilter(option.value)}
+                className={`inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-[11px] font-bold uppercase tracking-[0.14em] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 ${
+                  isActive
+                    ? 'border-white/30 bg-white/10 text-white'
+                    : 'border-white/10 bg-white/3 text-slate-400 hover:border-white/20 hover:text-white'
+                }`}
+              >
+                {option.label}
+                <span className={isActive ? 'text-slate-300' : 'text-slate-500'}>{countFor(option.value)}</span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      {requests.length === 0 ? (
-        <div className="rounded-[28px] border border-dashed border-white/10 bg-[#111114] px-8 py-14 text-center text-slate-500">
-          No hay solicitudes pendientes.
+      {visibleRequests.length === 0 ? (
+        <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-white/10 bg-[#111114] px-8 py-16 text-center text-slate-500">
+          <Inbox size={28} strokeWidth={1.5} aria-hidden="true" />
+          <p className="text-sm">
+            {requests.length === 0 ? 'No hay solicitudes por ahora.' : 'No hay solicitudes con este estado.'}
+          </p>
         </div>
       ) : (
-        <div className="grid auto-rows-[minmax(280px,auto)] grid-cols-1 gap-5 xl:grid-cols-6">
-          {requests.map((req, index) => {
+        <div className="space-y-4">
+          {visibleRequests.map((req) => {
             const propertyTitle = getPropertyTitle(req.propertyId);
             const propertyLinkId = getPropertyLinkId(req.propertyId);
-            const cardSpan = index % 3 === 0 ? 'xl:col-span-3' : 'xl:col-span-3';
+            const nights = getNights(req.startDate, req.endDate);
+            const manager = getManager(req.propertyId);
 
             return (
               <article
                 key={req._id}
-                className={`group rounded-[30px] border border-white/10 bg-[#111114] p-6 shadow-[0_24px_80px_rgba(0,0,0,0.28)] transition-colors hover:border-white/20 ${cardSpan}`}
+                className="overflow-hidden rounded-2xl border border-white/10 bg-[#111114] transition-colors hover:border-white/20"
               >
-                <div className="flex h-full flex-col gap-6">
-                  <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-                    <div className="space-y-3">
-                      <div className={`inline-flex rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-[0.25em] ${statusStyles[req.status]}`}>
-                        {req.status}
-                      </div>
-                      <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-slate-500">
-                        Recibida: {formatRequestDate(req.createdAt)}
-                      </p>
-                      <div>
-                        <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-slate-500">Propiedad</p>
-                        {propertyLinkId ? (
-                          <a
-                            href={`/property/${propertyLinkId}`}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="mt-2 inline-flex text-2xl font-semibold text-white underline decoration-slate-500/60 decoration-1 underline-offset-6 transition-colors hover:text-sky-200 hover:decoration-sky-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300"
-                          >
-                            {propertyTitle}
-                          </a>
-                        ) : (
-                          <h3 className="mt-2 text-2xl font-semibold text-white">{propertyTitle}</h3>
-                        )}
-                        {propertyLinkId ? (
-                          <a
-                            href={`/property/${propertyLinkId}`}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="mt-4 inline-flex rounded-full border border-sky-400/20 bg-sky-500/10 px-3 py-2 text-[10px] font-bold uppercase tracking-[0.2em] text-sky-200 transition-colors hover:bg-sky-500/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300"
-                          >
-                            Ver propiedad ↗
-                          </a>
-                        ) : null}
-                      </div>
-                    </div>
-
-                    <div className="rounded-2xl border border-white/10 bg-white/3 px-4 py-3 text-right">
-                      <p className="text-[11px] uppercase tracking-[0.24em] text-slate-500">Total solicitado</p>
-                      <p className="mt-2 text-2xl font-semibold text-white">${req.totalPrice}</p>
-                    </div>
+                <header className="flex flex-wrap items-center justify-between gap-3 border-b border-white/5 px-5 py-3.5">
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                    <span className={`inline-flex rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-[0.2em] ${statusStyles[req.status]}`}>
+                      {statusLabels[req.status]}
+                    </span>
+                    <span className="text-xs text-slate-500">Recibida {formatRequestDate(req.createdAt)}</span>
+                    {req.forwardedAt ? (
+                      <span className="inline-flex items-center gap-1.5 text-xs text-sky-200">
+                        <Send size={12} aria-hidden="true" />
+                        Reenviada{req.forwardedToName ? ` a ${req.forwardedToName}` : ''} · {formatRequestDate(req.forwardedAt)}
+                      </span>
+                    ) : null}
                   </div>
+                  <p className="text-xl font-semibold text-white">
+                    ${req.totalPrice}
+                    <span className="ml-1.5 text-xs font-medium text-slate-500">total</span>
+                  </p>
+                </header>
 
-                  <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.4fr_1fr]">
-                    <div className="rounded-2xl border border-white/10 bg-white/3 p-5">
-                      <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-slate-500">Huésped</p>
-                      <p className="mt-3 text-xl font-semibold text-white">{req.guestName}</p>
-                      <p className="mt-2 break-all text-sm text-slate-400">{req.email}</p>
-                      {req.whatsapp ? <p className="mt-1 text-sm text-slate-400">WhatsApp: {req.whatsapp}</p> : null}
-                      <p className="mt-4 text-xs uppercase tracking-[0.2em] text-slate-500">
+                <div className="grid gap-6 px-5 py-5 md:grid-cols-3">
+                  <section className="min-w-0">
+                    <p className={sectionLabelClass}>Propiedad</p>
+                    {propertyLinkId ? (
+                      <a
+                        href={`/property/${propertyLinkId}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="mt-2 inline-flex items-start gap-1.5 text-lg font-semibold leading-snug text-white transition-colors hover:text-sky-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300"
+                      >
+                        {propertyTitle}
+                        <ExternalLink size={14} className="mt-1.5 shrink-0 text-slate-500" aria-label="Abrir propiedad en una nueva pestaña" />
+                      </a>
+                    ) : (
+                      <h3 className="mt-2 text-lg font-semibold leading-snug text-white">{propertyTitle}</h3>
+                    )}
+                  </section>
+
+                  <section className="min-w-0">
+                    <p className={sectionLabelClass}>Huésped</p>
+                    <p className="mt-2 text-lg font-semibold leading-snug text-white">{req.guestName}</p>
+                    <p className="mt-1 break-all text-sm text-slate-400">{req.email}</p>
+                    {req.whatsapp ? <p className="mt-0.5 text-sm text-slate-400">{req.whatsapp}</p> : null}
+                  </section>
+
+                  <section className="min-w-0">
+                    <p className={sectionLabelClass}>Estancia</p>
+                    <p className="mt-2 flex flex-wrap items-center gap-x-2 text-lg font-semibold leading-snug text-white">
+                      <CalendarDays size={16} className="text-slate-500" aria-hidden="true" />
+                      {formatDate(req.startDate)}
+                      <span className="text-slate-500" aria-hidden="true">→</span>
+                      <span className="sr-only">hasta</span>
+                      {formatDate(req.endDate)}
+                    </p>
+                    <p className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-400">
+                      {nights ? <span>{nights} noche{nights === 1 ? '' : 's'}</span> : null}
+                      <span className="inline-flex items-center gap-1.5">
+                        <Users size={14} aria-hidden="true" />
                         {req.guests} huésped{req.guests === 1 ? '' : 'es'}
-                      </p>
-                    </div>
+                      </span>
+                    </p>
+                  </section>
+                </div>
 
-                    <div className="grid grid-cols-2 gap-3">
-                      <div className="rounded-2xl border border-cyan-400/15 bg-cyan-400/5 p-4">
-                        <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-cyan-200/70">Check-in</p>
-                        <p className="mt-3 text-lg font-semibold text-white">{formatDate(req.startDate)}</p>
-                      </div>
-                      <div className="rounded-2xl border border-fuchsia-400/15 bg-fuchsia-400/5 p-4">
-                        <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-fuchsia-200/70">Check-out</p>
-                        <p className="mt-3 text-lg font-semibold text-white">{formatDate(req.endDate)}</p>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="mt-auto flex flex-col gap-3 pt-2 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between">
-                    <div className="flex flex-wrap gap-2">
-                      <button
-                        onClick={() => window.open(`mailto:${req.email}`, '_blank', 'noopener,noreferrer')}
-                        className="rounded-full border border-sky-400/20 bg-sky-500/10 px-4 py-2 text-[10px] font-bold uppercase tracking-[0.22em] text-sky-200 transition-colors hover:bg-sky-500/20"
+                <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-white/5 bg-white/3 px-5 py-3.5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <a href={`mailto:${req.email}`} className={neutralActionClass}>
+                      <Mail size={14} aria-hidden="true" />
+                      Correo
+                    </a>
+                    {req.whatsapp ? (
+                      <a
+                        href={getWhatsAppHref(req.whatsapp)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={neutralActionClass}
                       >
-                        Enviar correo
-                      </button>
-                      {req.whatsapp ? (
-                        <button
-                          onClick={() => window.open(getWhatsAppHref(req.whatsapp || ''), '_blank', 'noopener,noreferrer')}
-                          className="rounded-full border border-emerald-400/20 bg-emerald-500/10 px-4 py-2 text-[10px] font-bold uppercase tracking-[0.22em] text-emerald-300 transition-colors hover:bg-emerald-500/20"
-                        >
-                          WhatsApp
-                        </button>
-                      ) : null}
-                      <button
-                        onClick={() => handleStatusChange(req._id, 'approved')}
-                        className="rounded-full border border-emerald-400/20 bg-emerald-500/10 px-4 py-2 text-[10px] font-bold uppercase tracking-[0.22em] text-emerald-300 transition-colors hover:bg-emerald-500/20"
-                      >
-                        Aprobar
-                      </button>
-                      <button
-                        onClick={() => handleStatusChange(req._id, 'denied')}
-                        className="rounded-full border border-rose-400/20 bg-rose-500/10 px-4 py-2 text-[10px] font-bold uppercase tracking-[0.22em] text-rose-300 transition-colors hover:bg-rose-500/20"
-                      >
-                        Denegar
-                      </button>
-                    </div>
-
+                        <MessageCircle size={14} aria-hidden="true" />
+                        WhatsApp
+                      </a>
+                    ) : null}
                     <button
-                      onClick={() => handleDelete(req._id)}
-                      className="rounded-full border border-white/10 bg-white/3 px-4 py-2 text-[10px] font-bold uppercase tracking-[0.22em] text-slate-300 transition-colors hover:border-rose-400/20 hover:bg-rose-500/10 hover:text-rose-300"
+                      type="button"
+                      onClick={() => setForwardTarget(req)}
+                      disabled={!manager}
+                      title={manager ? undefined : 'Agrega el WhatsApp del encargado en la propiedad'}
+                      className={neutralActionClass}
                     >
-                      Eliminar
+                      <Send size={14} aria-hidden="true" />
+                      {req.forwardedAt ? 'Reenviar de nuevo' : 'Reenviar al encargado'}
                     </button>
                   </div>
-                </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handleStatusChange(req._id, 'approved')}
+                      disabled={req.status === 'approved'}
+                      className={`${actionBaseClass} border-emerald-400/20 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20`}
+                    >
+                      <Check size={14} aria-hidden="true" />
+                      Aprobar
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleStatusChange(req._id, 'denied')}
+                      disabled={req.status === 'denied'}
+                      className={`${actionBaseClass} border-rose-400/20 bg-rose-500/10 text-rose-300 hover:bg-rose-500/20`}
+                    >
+                      <X size={14} aria-hidden="true" />
+                      Denegar
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDelete(req._id)}
+                      aria-label={`Eliminar solicitud de ${req.guestName}`}
+                      className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg border border-white/10 text-slate-500 transition-colors hover:border-rose-400/20 hover:bg-rose-500/10 hover:text-rose-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300"
+                    >
+                      <Trash2 size={15} aria-hidden="true" />
+                    </button>
+                  </div>
+                </footer>
               </article>
             );
           })}
         </div>
       )}
+
+      {forwardTarget && getManager(forwardTarget.propertyId) ? (
+        <ForwardBookingModal
+          summary={{
+            propertyTitle: getPropertyTitle(forwardTarget.propertyId),
+            managerName: getManager(forwardTarget.propertyId)?.name ?? '',
+            managerWhatsapp: getManager(forwardTarget.propertyId)?.whatsapp ?? '',
+            startLabel: formatDate(forwardTarget.startDate),
+            endLabel: formatDate(forwardTarget.endDate),
+            nights: getNights(forwardTarget.startDate, forwardTarget.endDate),
+            statusLabel: statusLabels[forwardTarget.status],
+            guestName: forwardTarget.guestName,
+            email: forwardTarget.email,
+            guestWhatsapp: forwardTarget.whatsapp,
+            guests: forwardTarget.guests,
+            totalPrice: forwardTarget.totalPrice,
+          }}
+          onClose={closeForward}
+          onForwarded={() => handleForwarded(forwardTarget, getManager(forwardTarget.propertyId)?.name ?? '')}
+        />
+      ) : null}
     </div>
   );
 };

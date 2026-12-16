@@ -27,6 +27,10 @@ interface PropertyFormData {
     // admin actually edits this field — leaving it untouched never
     // regenerates or alters the existing slug.
     slug: string;
+    // Private contact of the person who manages this property (used by the
+    // inbox to forward booking requests over WhatsApp).
+    managerName: string;
+    managerWhatsapp: string;
 }
 
 interface ModalProps {
@@ -62,11 +66,16 @@ export const AddPropertyModal = ({ isOpen, onClose, onSuccess, propertyToEdit }:
         images: [],
         externalSyncLinks: [],
         sqm: '',
-        slug: ''
+        slug: '',
+        managerName: '',
+        managerWhatsapp: ''
     });
 
     const [newSyncLink, setNewSyncLink] = useState({ platform: 'Airbnb', url: '' });
     const [loading, setLoading] = useState(false);
+    // Manager contact is private, so it is fetched separately when editing; it must not be
+    // saved back until it has loaded, or an empty value would overwrite the stored one.
+    const [managerReady, setManagerReady] = useState(true);
     const [copied, setCopied] = useState(false);
 
     useEffect(() => {
@@ -92,18 +101,41 @@ export const AddPropertyModal = ({ isOpen, onClose, onSuccess, propertyToEdit }:
                     // Pre-filled with the CURRENT slug; resubmitting it
                     // unchanged is a safe no-op on the backend (it only
                     // treats this as a rename if the value actually differs).
-                    slug: propertyToEdit.slug || ''
+                    slug: propertyToEdit.slug || '',
+                    managerName: '',
+                    managerWhatsapp: ''
                 });
+
+                const controller = new AbortController();
+                setManagerReady(false);
+                fetch(`${API_BASE_URL}/api/properties/${propertyToEdit._id}/manager`, {
+                    headers: { 'x-auth-token': localStorage.getItem('adminToken') || '' },
+                    signal: controller.signal
+                })
+                    .then((res) => (res.ok ? res.json() : Promise.reject(new Error('manager'))))
+                    .then((data: { managerName?: string; managerWhatsapp?: string }) => {
+                        setFormData((current) => ({
+                            ...current,
+                            managerName: data.managerName || '',
+                            managerWhatsapp: data.managerWhatsapp || ''
+                        }));
+                        setManagerReady(true);
+                    })
+                    .catch(() => { /* aborted or failed: manager fields stay locked and are not saved */ });
+
+                return () => controller.abort();
             } else {
+                setManagerReady(true);
                 setFormData({
                     title_es: '', title_en: '', location: '', description_es: '', description_en: '',
                     pricePerNight: '', beds: '', baths: '', maxCapacity: 5, amenities: [],
                     images: [], externalSyncLinks: [], category_es: 'Apartamento', category_en: 'Apartment', sqm: '',
-                    slug: ''
+                    slug: '', managerName: '', managerWhatsapp: ''
                 });
             }
         }
-    }, [propertyToEdit, isOpen]);
+        return undefined;
+    }, [propertyToEdit, isOpen, API_BASE_URL]);
 
     // RESTORED COPY FUNCTION
     const handleCopyExportUrl = () => {
@@ -182,6 +214,8 @@ export const AddPropertyModal = ({ isOpen, onClose, onSuccess, propertyToEdit }:
         try {
             const token = localStorage.getItem('adminToken');
 
+            const { managerName, managerWhatsapp, ...formFields } = formData;
+
             const response = await fetch(url, {
                 method: method,
                 headers: {
@@ -189,7 +223,8 @@ export const AddPropertyModal = ({ isOpen, onClose, onSuccess, propertyToEdit }:
                     'x-auth-token': token || ''
                 },
                 body: JSON.stringify({
-                    ...formData,
+                    ...formFields,
+                    ...(managerReady ? { managerName: managerName.trim(), managerWhatsapp: managerWhatsapp.trim() } : {}),
                     pricePerNight: parseFloat(formData.pricePerNight.toString()) || 0,
                     beds: parseInt(formData.beds.toString(), 10) || 0,
                     baths: parseInt(formData.baths.toString(), 10) || 0,
@@ -357,6 +392,16 @@ export const AddPropertyModal = ({ isOpen, onClose, onSuccess, propertyToEdit }:
                     <div className="space-y-2">
                         <label className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Capacidad Máxima (Huéspedes)</label>
                         <input required type="number" min={1} step={1} value={formData.maxCapacity} onChange={(e) => setFormData({ ...formData, maxCapacity: e.target.value })} className="w-full bg-[#1c1c1e] rounded-xl p-4 text-white text-sm outline-none focus:ring-1 focus:ring-white/20" placeholder="Ej: 5" />
+                    </div>
+
+                    <div className="space-y-2">
+                        <label htmlFor="manager-name" className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Encargado (Nombre)</label>
+                        <input id="manager-name" type="text" disabled={!managerReady} value={formData.managerName} onChange={(e) => setFormData({ ...formData, managerName: e.target.value })} className="w-full bg-[#1c1c1e] rounded-xl p-4 text-white text-sm outline-none focus:ring-1 focus:ring-white/20 disabled:opacity-50" placeholder="Ej: María Pérez" />
+                    </div>
+
+                    <div className="space-y-2">
+                        <label htmlFor="manager-whatsapp" className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Encargado (WhatsApp)</label>
+                        <input id="manager-whatsapp" type="tel" inputMode="tel" disabled={!managerReady} value={formData.managerWhatsapp} onChange={(e) => setFormData({ ...formData, managerWhatsapp: e.target.value })} className="w-full bg-[#1c1c1e] rounded-xl p-4 text-white text-sm outline-none focus:ring-1 focus:ring-white/20 disabled:opacity-50" placeholder="+58 412 123 4567 (con código de país)" />
                     </div>
 
                     <div className="space-y-2 md:col-span-2">

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { CalendarDays, ChevronDown, MapPin, MessageCircle, MessageSquareText, Send, X } from 'lucide-react';
@@ -21,7 +21,8 @@ export const WhatsAppFloat = () => {
   const isOpen = openPath === pathname;
   const minimumDate = getTodayISO();
 
-  const close = () => setOpenPath(null);
+  // Must be stable: useModalFocus re-runs (and re-focuses the first element) whenever it changes.
+  const close = useCallback(() => setOpenPath(null), []);
   useModalFocus(dialogRef, close, isOpen);
 
   const handleSubmit = (event: React.FormEvent) => {
