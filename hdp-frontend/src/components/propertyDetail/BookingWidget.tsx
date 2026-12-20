@@ -61,7 +61,7 @@ export const BookingWidget = ({
                     <span className="text-2xl font-bold text-slate-900">${property.pricePerNight}</span>
                     <span className="text-slate-500 font-light ml-1">/ {t('properties.night')}</span>
                 </div>
-                <div className="text-sm font-medium">★ {property.rating}</div>
+                
             </div>
 
             {/* Date & Guest Inputs */}
