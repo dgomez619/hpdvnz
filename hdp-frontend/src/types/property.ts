@@ -30,7 +30,6 @@ export interface Property {
   amenities: string[]; // IDs like 'wifi', 'gym'
   displayOrder?: number | null;
   
-  rating?: number; // Optional/Virtual
   externalSyncLinks?: { platform: string; url: string; _id?: string }[];
   blockedDates: {
     startDate: string;

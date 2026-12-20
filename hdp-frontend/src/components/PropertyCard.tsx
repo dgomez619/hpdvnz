@@ -55,10 +55,7 @@ export const PropertyCard = ({ property, searchParams }: PropertyCardProps) => {
           <h3 className="pr-3 font-display text-lg text-slate-900 sm:text-xl truncate">
             {displayTitle}
           </h3>
-          <div className="flex items-center gap-1">
-            <span className="text-xs text-slate-400">★</span>
-            <span className="text-xs font-medium text-slate-600">{property.rating || 'N/A'}</span>
-          </div>
+          
         </div>
         
         <p className="text-sm text-slate-500 font-light">{property.location}</p>

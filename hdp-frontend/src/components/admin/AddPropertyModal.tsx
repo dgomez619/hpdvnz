@@ -506,7 +506,7 @@ export const AddPropertyModal = ({ isOpen, onClose, onSuccess, propertyToEdit }:
                         </div>
                     </div>
 
-                    <div className="flex gap-4 md:col-span-2 pt-6 mt-4 border-t border-white/5 sticky bottom-0 bg-[#111114]">
+                    <div className="flex gap-4 md:col-span-2 pt-6 mt-4 border-t border-white/5 bottom-0 bg-[#111114]">
                         <button type="button" onClick={onClose} className="flex-1 py-4 text-[10px] font-bold text-slate-500 uppercase">Cancelar</button>
                         <button type="submit" disabled={loading} className="flex-2 bg-white text-black py-4 rounded-xl font-bold text-[10px] uppercase tracking-widest">
                             {loading ? 'Procesando...' : propertyToEdit ? 'Guardar Cambios' : 'Publicar'}
