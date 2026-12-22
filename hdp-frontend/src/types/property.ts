@@ -23,9 +23,6 @@ export interface Property {
   baths: number;
   maxCapacity: number;
   
-  // The Base Unit
-  sqm: number; 
-
   images: string[];
   amenities: string[]; // IDs like 'wifi', 'gym'
   displayOrder?: number | null;

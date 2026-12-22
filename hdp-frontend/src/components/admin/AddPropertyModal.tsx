@@ -15,7 +15,6 @@ interface PropertyFormData {
     beds: string | number;
     baths: string | number;
     maxCapacity: string | number;
-    sqm: string | number;  // Ensure this is sqm now
     category_es: string;   // Added
     category_en: string;   // Added
     amenities: string[];
@@ -65,7 +64,6 @@ export const AddPropertyModal = ({ isOpen, onClose, onSuccess, propertyToEdit }:
         amenities: [],
         images: [],
         externalSyncLinks: [],
-        sqm: '',
         slug: '',
         managerName: '',
         managerWhatsapp: ''
@@ -97,7 +95,6 @@ export const AddPropertyModal = ({ isOpen, onClose, onSuccess, propertyToEdit }:
                     externalSyncLinks: propertyToEdit.externalSyncLinks || [],
                     category_es: propertyToEdit.category_es || 'Apartamento',
                     category_en: propertyToEdit.category_en || 'Apartment',
-                    sqm: propertyToEdit.sqm || '',
                     // Pre-filled with the CURRENT slug; resubmitting it
                     // unchanged is a safe no-op on the backend (it only
                     // treats this as a rename if the value actually differs).
@@ -129,7 +126,7 @@ export const AddPropertyModal = ({ isOpen, onClose, onSuccess, propertyToEdit }:
                 setFormData({
                     title_es: '', title_en: '', location: '', description_es: '', description_en: '',
                     pricePerNight: '', beds: '', baths: '', maxCapacity: 5, amenities: [],
-                    images: [], externalSyncLinks: [], category_es: 'Apartamento', category_en: 'Apartment', sqm: '',
+                    images: [], externalSyncLinks: [], category_es: 'Apartamento', category_en: 'Apartment',
                     slug: '', managerName: '', managerWhatsapp: ''
                 });
             }
@@ -229,7 +226,6 @@ export const AddPropertyModal = ({ isOpen, onClose, onSuccess, propertyToEdit }:
                     beds: parseInt(formData.beds.toString(), 10) || 0,
                     baths: parseInt(formData.baths.toString(), 10) || 0,
                     maxCapacity: Math.max(1, parseInt(formData.maxCapacity.toString(), 10) || 5),
-                    sqm: parseFloat(formData.sqm.toString()) || 0,
                     // Trimmed only; the backend normalizes (lowercase, hyphenation,
                     // accent stripping) and auto-generates one from title_es if blank.
                     slug: formData.slug.trim()
@@ -333,25 +329,14 @@ export const AddPropertyModal = ({ isOpen, onClose, onSuccess, propertyToEdit }:
                         />
                     </div>
 
-                    {/* --- LOCATION & SIZE (The sqm Base Unit) --- */}
-                    <div className="space-y-2">
+                    {/* --- LOCATION --- */}
+                    <div className="space-y-2 md:col-span-2">
                         <label className="text-[10px] font-bold uppercase tracking-widest text-slate-500 font-sans">Ubicación</label>
                         <input
                             required
                             value={formData.location}
                             onChange={(e) => setFormData({ ...formData, location: e.target.value })}
                             className="w-full bg-[#1c1c1e] rounded-xl p-4 text-white text-sm outline-none focus:ring-1 focus:ring-white/20"
-                        />
-                    </div>
-                    <div className="space-y-2">
-                        <label className="text-[10px] font-bold uppercase tracking-widest text-slate-500 font-sans">Tamaño (m²)</label>
-                        <input
-                            required
-                            type="number"
-                            value={formData.sqm}
-                            onChange={(e) => setFormData({ ...formData, sqm: e.target.value })}
-                            className="w-full bg-[#1c1c1e] rounded-xl p-4 text-white text-sm outline-none focus:ring-1 focus:ring-white/20"
-                            placeholder="Ej: 85"
                         />
                     </div>
 

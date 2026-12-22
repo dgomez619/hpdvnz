@@ -60,7 +60,6 @@ i18n
                         load_more: "Load More",
                         beds: "bd",
                         baths: "ba",
-                        sqft: "ft²",
                         night: "night",
                         night_plural: "nights",
                         managed: "Managed by Lumina"
@@ -240,7 +239,6 @@ i18n
                         load_more: "Ver Más",
                         beds: "hab",
                         baths: "baños",
-                        sqft: "m²",
                         night: "noche",
                         night_plural: "noches",
                         managed: "Gestionado por Lumina"

@@ -5,6 +5,7 @@ import { buildWhatsAppUrl } from '../../utils/whatsapp';
 
 export interface ForwardSummary {
   propertyTitle: string;
+  propertyLocation: string;
   managerName: string;
   managerWhatsapp: string;
   startLabel: string;
@@ -41,6 +42,7 @@ const buildMessage = (summary: ForwardSummary, include: IncludeOptions, note: st
   const lines = [
     '*Solicitud de reserva*',
     `Propiedad: ${summary.propertyTitle}`,
+    ...(summary.propertyLocation ? [`Ciudad: ${summary.propertyLocation}`] : []),
     `Check-in: ${summary.startLabel}`,
     `Check-out: ${summary.endLabel}`,
   ];
@@ -111,7 +113,7 @@ export const ForwardBookingModal = ({ summary, onClose, onForwarded }: ForwardBo
         <div className="space-y-5 overflow-y-auto px-5 py-5">
           <div>
             <p className={sectionLabelClass}>Qué incluir</p>
-            <p className="mt-1 text-xs text-slate-500">Propiedad, fechas y estado siempre se incluyen.</p>
+            <p className="mt-1 text-xs text-slate-500">Propiedad, ciudad, fechas y estado siempre se incluyen.</p>
 
             <div className="mt-3 flex flex-wrap gap-2">
               {([['Solo fechas', DATES_ONLY], ['Información completa', FULL_INFO]] as const).map(([label, preset]) => (

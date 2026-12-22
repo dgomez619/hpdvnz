@@ -1,6 +1,6 @@
 // src/components/Admin/AdminInbox.tsx
 import { useCallback, useEffect, useState } from 'react';
-import { CalendarDays, Check, ExternalLink, Inbox, Mail, MessageCircle, Send, Trash2, Users, X } from 'lucide-react';
+import { CalendarDays, Check, ExternalLink, Inbox, Mail, MapPin, MessageCircle, Send, Trash2, Users, X } from 'lucide-react';
 import { ForwardBookingModal } from './ForwardBookingModal';
 
 interface BookingProperty {
@@ -9,6 +9,7 @@ interface BookingProperty {
   title_en?: string;
   images?: string[];
   slug?: string;
+  location?: string;
   managerName?: string;
   managerWhatsapp?: string;
 }
@@ -114,6 +115,11 @@ const formatRequestDate = (value?: string) => {
 const getNights = (start: string, end: string) => {
   const nights = Math.round((new Date(end).getTime() - new Date(start).getTime()) / 86_400_000);
   return Number.isNaN(nights) || nights < 1 ? null : nights;
+};
+
+const getPropertyLocation = (property: BookingProperty | string) => {
+  if (!property || typeof property === 'string') return '';
+  return property.location?.trim() || '';
 };
 
 const getManager = (property: BookingProperty | string) => {
@@ -249,6 +255,7 @@ export const AdminInbox = () => {
             const propertyLinkId = getPropertyLinkId(req.propertyId);
             const nights = getNights(req.startDate, req.endDate);
             const manager = getManager(req.propertyId);
+            const propertyLocation = getPropertyLocation(req.propertyId);
 
             return (
               <article
@@ -290,6 +297,12 @@ export const AdminInbox = () => {
                     ) : (
                       <h3 className="mt-2 text-lg font-semibold leading-snug text-white">{propertyTitle}</h3>
                     )}
+                    {propertyLocation ? (
+                      <p className="mt-1 flex items-center gap-1.5 text-sm text-slate-400">
+                        <MapPin size={14} className="shrink-0" aria-hidden="true" />
+                        {propertyLocation}
+                      </p>
+                    ) : null}
                   </section>
 
                   <section className="min-w-0">
@@ -386,6 +399,7 @@ export const AdminInbox = () => {
         <ForwardBookingModal
           summary={{
             propertyTitle: getPropertyTitle(forwardTarget.propertyId),
+            propertyLocation: getPropertyLocation(forwardTarget.propertyId),
             managerName: getManager(forwardTarget.propertyId)?.name ?? '',
             managerWhatsapp: getManager(forwardTarget.propertyId)?.whatsapp ?? '',
             startLabel: formatDate(forwardTarget.startDate),

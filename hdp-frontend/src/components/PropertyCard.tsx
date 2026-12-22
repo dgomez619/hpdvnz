@@ -20,14 +20,6 @@ export const PropertyCard = ({ property, searchParams }: PropertyCardProps) => {
   const displayCategory = isEn ? (property.category_en || property.category_es) : property.category_es;
   const displayDescription = isEn ? (property.description_en || property.description_es) : property.description_es;
 
-  // 3. UNIT CONVERSION: Handle Square Meters vs Square Feet
-  // Standard conversion: 1 m² = 10.764 ft²
-  const displayArea = isEn 
-    ? Math.round((property.sqm || 0) * 10.764).toLocaleString() 
-    : (property.sqm || 0).toLocaleString();
-  
-  const areaUnit = isEn ? 'ft²' : 'm²';
-
   return (
     <Link
       to={{ pathname: `/property/${property.slug}`, search: searchParams?.toString() ? `?${searchParams.toString()}` : '' }}
@@ -66,9 +58,8 @@ export const PropertyCard = ({ property, searchParams }: PropertyCardProps) => {
         </p>
         
         <div className="flex flex-col gap-2 border-t border-gray-100 pt-3 sm:flex-row sm:items-center sm:justify-between">
-          {/* Unit-Converted Specs */}
           <p className="text-xs text-slate-400 sm:text-sm">
-            {property.beds}bd • {property.baths}ba • {displayArea}{areaUnit}
+            {property.beds}bd • {property.baths}ba
           </p>
           
           {/* Price with Translated Night Label */}

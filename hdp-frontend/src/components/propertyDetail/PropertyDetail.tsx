@@ -20,13 +20,6 @@ export const PropertyDetail = ({ property, initialBookingDates }: PropertyDetail
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
 
-  // --- LOGIC: Area Conversion & Localization ---
-  const displayArea = i18n.language === 'en' 
-    ? Math.round(property.sqm * 10.764) 
-    : property.sqm;
-
-  const areaUnit = i18n.language === 'en' ? 'ft²' : 'm²';
-
   const currentDescription = i18n.language === 'en' 
     ? property.description_en 
     : property.description_es;
@@ -242,11 +235,7 @@ export const PropertyDetail = ({ property, initialBookingDates }: PropertyDetail
 
         {/* Left Content */}
         <div className="xl:col-span-2 space-y-10">
-          <PropertyInfo 
-            property={property} 
-            displayArea={displayArea} 
-            areaUnit={areaUnit} 
-          />
+          <PropertyInfo property={property} />
           
           <div className="border-t border-slate-100 pt-10">
             <h2 className="font-display text-2xl text-slate-900">{t('detail.about_space')}</h2>
