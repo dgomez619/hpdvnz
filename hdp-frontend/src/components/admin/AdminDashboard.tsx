@@ -401,7 +401,9 @@ export const AdminDashboard = () => {
                               </div>
                             </td>
                             <td className="px-6 py-4 text-sm font-light">{prop.location}</td>
-                            <td className="px-6 py-4 text-sm font-bold text-white">${prop.pricePerNight}</td>
+                            <td className="px-6 py-4 text-sm font-bold text-white">
+                              {prop.priceOnRequest || prop.pricePerNight == null ? <span className="font-medium text-amber-200">Consultar</span> : `$${prop.pricePerNight}`}
+                            </td>
                             <td className="px-6 py-4 text-right">
                               <div className="flex justify-end gap-2">
                                 <button type="button" onClick={() => { setSelectedProperty(prop); setIsModalOpen(true); }} aria-label={`Edit ${getLocalizedTitle(prop)}`} className="min-h-11 min-w-11 p-2 text-slate-400 hover:text-white"><Edit3 size={16} /></button>

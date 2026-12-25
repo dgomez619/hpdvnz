@@ -103,7 +103,7 @@ export const InvoiceGeneratorModal = ({ isOpen, onClose, properties }: InvoiceGe
     const property = properties.find((p) => p._id === id);
     if (!property) return;
     setPropertyName(`${property.title_es} — ${property.location}`);
-    setRate(String(property.pricePerNight));
+    setRate(property.pricePerNight == null ? '' : String(property.pricePerNight));
   };
 
   const updateExtra = (id: number, patch: Partial<ExtraRow>) => {

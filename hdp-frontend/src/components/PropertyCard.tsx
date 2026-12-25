@@ -62,11 +62,15 @@ export const PropertyCard = ({ property, searchParams }: PropertyCardProps) => {
             {property.beds}bd • {property.baths}ba
           </p>
           
-          {/* Price with Translated Night Label */}
-          <p className="text-sm font-semibold text-slate-900">
-            ${property.pricePerNight?.toLocaleString()} 
-            <span className="font-light text-slate-500"> / {t('properties.night')}</span>
-          </p>
+          {/* Price with Translated Night Label, or a "price on request" label */}
+          {property.priceOnRequest || property.pricePerNight == null ? (
+            <p className="text-sm font-medium text-slate-900">{t('properties.price_on_request')}</p>
+          ) : (
+            <p className="text-sm font-semibold text-slate-900">
+              ${property.pricePerNight.toLocaleString()}
+              <span className="font-light text-slate-500"> / {t('properties.night')}</span>
+            </p>
+          )}
         </div>
       </div>
     </Link>

@@ -12,6 +12,7 @@ interface PropertyFormData {
     description_es: string;
     description_en: string;
     pricePerNight: string | number;
+    priceOnRequest: boolean;
     beds: string | number;
     baths: string | number;
     maxCapacity: string | number;
@@ -56,6 +57,7 @@ export const AddPropertyModal = ({ isOpen, onClose, onSuccess, propertyToEdit }:
         description_es: '',
         description_en: '',
         pricePerNight: '',
+        priceOnRequest: false,
         beds: '',
         baths: '',
         maxCapacity: 5,
@@ -85,7 +87,8 @@ export const AddPropertyModal = ({ isOpen, onClose, onSuccess, propertyToEdit }:
                     location: propertyToEdit.location,
                     description_es: propertyToEdit.description_es || '',
                     description_en: propertyToEdit.description_en || '',
-                    pricePerNight: propertyToEdit.pricePerNight,
+                    pricePerNight: propertyToEdit.pricePerNight ?? '',
+                    priceOnRequest: propertyToEdit.priceOnRequest ?? false,
                     beds: propertyToEdit.beds,
                     baths: propertyToEdit.baths,
                     // Fall back to the default for properties saved before maxCapacity existed
@@ -125,7 +128,7 @@ export const AddPropertyModal = ({ isOpen, onClose, onSuccess, propertyToEdit }:
                 setManagerReady(true);
                 setFormData({
                     title_es: '', title_en: '', location: '', description_es: '', description_en: '',
-                    pricePerNight: '', beds: '', baths: '', maxCapacity: 5, amenities: [],
+                    pricePerNight: '', priceOnRequest: false, beds: '', baths: '', maxCapacity: 5, amenities: [],
                     images: [], externalSyncLinks: [], category_es: 'Apartamento', category_en: 'Apartment',
                     slug: '', managerName: '', managerWhatsapp: ''
                 });
@@ -222,7 +225,7 @@ export const AddPropertyModal = ({ isOpen, onClose, onSuccess, propertyToEdit }:
                 body: JSON.stringify({
                     ...formFields,
                     ...(managerReady ? { managerName: managerName.trim(), managerWhatsapp: managerWhatsapp.trim() } : {}),
-                    pricePerNight: parseFloat(formData.pricePerNight.toString()) || 0,
+                    pricePerNight: formData.priceOnRequest ? null : (parseFloat(formData.pricePerNight.toString()) || 0),
                     beds: parseInt(formData.beds.toString(), 10) || 0,
                     baths: parseInt(formData.baths.toString(), 10) || 0,
                     maxCapacity: Math.max(1, parseInt(formData.maxCapacity.toString(), 10) || 5),
@@ -361,7 +364,11 @@ export const AddPropertyModal = ({ isOpen, onClose, onSuccess, propertyToEdit }:
 
                     <div className="space-y-2">
                         <label className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Precio / Noche</label>
-                        <input required type="number" value={formData.pricePerNight} onChange={(e) => setFormData({ ...formData, pricePerNight: e.target.value })} className="w-full bg-[#1c1c1e] rounded-xl p-4 text-white text-sm outline-none focus:ring-1 focus:ring-white/20" />
+                        <input required={!formData.priceOnRequest} disabled={formData.priceOnRequest} type="number" min="0" value={formData.priceOnRequest ? '' : formData.pricePerNight} onChange={(e) => setFormData({ ...formData, pricePerNight: e.target.value })} className="w-full bg-[#1c1c1e] rounded-xl p-4 text-white text-sm outline-none focus:ring-1 focus:ring-white/20 disabled:opacity-40" />
+                        <label className="flex items-center gap-2 pt-1 text-xs text-slate-400">
+                            <input type="checkbox" checked={formData.priceOnRequest} onChange={(e) => setFormData({ ...formData, priceOnRequest: e.target.checked })} className="h-4 w-4 accent-white" />
+                            Precio bajo consulta (los clientes deberán contactarnos)
+                        </label>
                     </div>
 
                     <div className="space-y-2">

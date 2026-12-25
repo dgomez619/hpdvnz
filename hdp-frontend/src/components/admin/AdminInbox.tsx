@@ -24,7 +24,7 @@ interface BookingRequest {
   startDate: string;
   endDate: string;
   guests: number;
-  totalPrice: number;
+  totalPrice?: number | null;
   status: BookingStatus;
   propertyId: BookingProperty | string;
   createdAt?: string;
@@ -275,10 +275,14 @@ export const AdminInbox = () => {
                       </span>
                     ) : null}
                   </div>
-                  <p className="text-xl font-semibold text-white">
-                    ${req.totalPrice}
-                    <span className="ml-1.5 text-xs font-medium text-slate-500">total</span>
-                  </p>
+                  {req.totalPrice == null ? (
+                    <p className="text-sm font-medium text-amber-200">Precio por confirmar</p>
+                  ) : (
+                    <p className="text-xl font-semibold text-white">
+                      ${req.totalPrice}
+                      <span className="ml-1.5 text-xs font-medium text-slate-500">total</span>
+                    </p>
+                  )}
                 </header>
 
                 <div className="grid gap-6 px-5 py-5 md:grid-cols-3">

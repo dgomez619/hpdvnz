@@ -16,7 +16,7 @@ export interface ForwardSummary {
   email: string;
   guestWhatsapp?: string;
   guests: number;
-  totalPrice: number;
+  totalPrice?: number | null;
 }
 
 interface ForwardBookingModalProps {
@@ -54,7 +54,7 @@ const buildMessage = (summary: ForwardSummary, include: IncludeOptions, note: st
   if (include.guestName) lines.push(`Huésped: ${summary.guestName}`);
   if (include.guestWhatsapp && summary.guestWhatsapp) lines.push(`WhatsApp: ${summary.guestWhatsapp}`);
   if (include.email) lines.push(`Correo: ${summary.email}`);
-  if (include.totalPrice) lines.push(`Total: $${summary.totalPrice}`);
+  if (include.totalPrice && summary.totalPrice != null) lines.push(`Total: $${summary.totalPrice}`);
   if (note.trim()) lines.push(`Nota: ${note.trim()}`);
 
   return lines.join('\n');
@@ -74,7 +74,7 @@ export const ForwardBookingModal = ({ summary, onClose, onForwarded }: ForwardBo
     { key: 'guests', label: 'Número de huéspedes' },
     { key: 'guestWhatsapp', label: 'WhatsApp del huésped', hidden: !summary.guestWhatsapp },
     { key: 'email', label: 'Correo del huésped' },
-    { key: 'totalPrice', label: 'Total solicitado' },
+    { key: 'totalPrice', label: 'Total solicitado', hidden: summary.totalPrice == null },
   ];
 
   const handleSend = () => {

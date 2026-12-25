@@ -18,7 +18,9 @@ export interface Property {
   category_en: string;
 
   location: string;
-  pricePerNight: number;
+  pricePerNight: number | null;
+  // When true the price is hidden and guests are asked to contact us.
+  priceOnRequest?: boolean;
   beds: number;
   baths: number;
   maxCapacity: number;

@@ -62,7 +62,8 @@ i18n
                         baths: "ba",
                         night: "night",
                         night_plural: "nights",
-                        managed: "Managed by Lumina"
+                        managed: "Managed by Lumina",
+                        price_on_request: "Price on request"
                     },
                     guarantee: {
                         title: "The Hospedaje por Dias Standard",
@@ -121,6 +122,13 @@ i18n
                         whatsapp_intro: "Hello! I'm interested in booking {{title}}.",
                         whatsapp_details: "Details:",
                         summary_price_per_night: "Price per night",
+                        price_on_request_title: "Price on request",
+                        price_on_request_hint: "Choose your dates and contact us. We'll confirm the current rate for your stay.",
+                        price_to_confirm: "To be confirmed",
+                        ask_price_whatsapp: "Ask price on WhatsApp",
+                        request_quote: "Request a quote",
+                        whatsapp_price_message: "Hello! I'd like to know the price of {{title}}.",
+                        whatsapp_price_message_dates: "Hello! I'd like to know the price of {{title}} from {{start}} to {{end}} for {{guests}} guest(s).",
                         summary_fees: "Cleaning & service fees",
                         summary_nights: "Nights",
                         summary_total: "Total",
@@ -241,7 +249,8 @@ i18n
                         baths: "baños",
                         night: "noche",
                         night_plural: "noches",
-                        managed: "Gestionado por Lumina"
+                        managed: "Gestionado por Lumina",
+                        price_on_request: "Consultar precio"
                     },
                     guarantee: {
                         title: "El Estándar de Hospedaje por Dias",
@@ -300,6 +309,13 @@ i18n
                         whatsapp_intro: "¡Hola! Me interesa reservar {{title}}.",
                         whatsapp_details: "Detalles:",
                         summary_price_per_night: "Precio por noche",
+                        price_on_request_title: "Precio bajo consulta",
+                        price_on_request_hint: "Elige tus fechas y contáctanos. Te confirmaremos la tarifa actual para tu estadía.",
+                        price_to_confirm: "Por confirmar",
+                        ask_price_whatsapp: "Consultar precio por WhatsApp",
+                        request_quote: "Solicitar cotización",
+                        whatsapp_price_message: "¡Hola! Quisiera conocer el precio de {{title}}.",
+                        whatsapp_price_message_dates: "¡Hola! Quisiera conocer el precio de {{title}} del {{start}} al {{end}} para {{guests}} huésped(es).",
                         summary_fees: "Gastos de limpieza y servicio",
                         summary_nights: "Noches",
                         summary_total: "Total",

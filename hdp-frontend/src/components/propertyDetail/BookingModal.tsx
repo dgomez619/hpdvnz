@@ -30,6 +30,8 @@ export const BookingModal = ({ isOpen, onClose, property, startDate, endDate, gu
   const displayTitle = i18n.language === 'en' ? (property.title_en || property.title_es) : (property.title_es || property.title_en);
   const dialogRef = useRef<HTMLDivElement>(null);
   const { honeypotRef, isLikelyBot, getPayload } = useBotProtection();
+  const isPriceOnRequest = Boolean(property.priceOnRequest) || property.pricePerNight == null;
+  const pricePerNight = property.pricePerNight ?? 0;
 
   useModalFocus(dialogRef, onClose, isOpen);
 
@@ -64,7 +66,7 @@ export const BookingModal = ({ isOpen, onClose, property, startDate, endDate, gu
   // 2. Define the same fees used in your widget
   const cleaningFee = 40;
   const serviceFee = 25;
-  const calculatedTotal = (property.pricePerNight * nights) + cleaningFee + serviceFee;
+  const calculatedTotal = isPriceOnRequest ? undefined : (pricePerNight * nights) + cleaningFee + serviceFee;
 
   try {
     // 3. SAVE TO DATABASE with accurate calculation
@@ -141,9 +143,15 @@ export const BookingModal = ({ isOpen, onClose, property, startDate, endDate, gu
               <p>{t('booking.summary_check_out')}: {endDate || '-'}</p>
               <p>{t('booking.summary_guests')}: {guests}</p>
               <p className=''>{t('booking.summary_nights')}: {startDate && endDate ? Math.max(0, Math.round((new Date(endDate).getTime() - new Date(startDate).getTime()) / (1000 * 60 * 60 * 24))) : 0}</p>
-              <p>{t('booking.summary_price_per_night')}: ${property.pricePerNight}</p>
-              <p className=''>{t('booking.summary_fees')}: ${guests > 0 ? 40 + 25 : 0}</p>
-              <p className="mt-4 font-bold">{t('booking.summary_total')}: ${property.pricePerNight * Math.max(0, Math.round((new Date(endDate).getTime() - new Date(startDate).getTime()) / (1000 * 60 * 60 * 24))) + (guests > 0 ? 40 + 25 : 0)}</p>
+              {isPriceOnRequest ? (
+                <p className="mt-4 font-bold">{t('booking.price_on_request_title')}: {t('booking.price_to_confirm')}</p>
+              ) : (
+                <>
+                  <p>{t('booking.summary_price_per_night')}: ${pricePerNight}</p>
+                  <p className=''>{t('booking.summary_fees')}: ${guests > 0 ? 40 + 25 : 0}</p>
+                  <p className="mt-4 font-bold">{t('booking.summary_total')}: ${pricePerNight * Math.max(0, Math.round((new Date(endDate).getTime() - new Date(startDate).getTime()) / (1000 * 60 * 60 * 24))) + (guests > 0 ? 40 + 25 : 0)}</p>
+                </>
+              )}
             </div>
             
             {/* Guest Name */}
