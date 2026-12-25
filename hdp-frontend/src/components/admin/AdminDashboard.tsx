@@ -371,7 +371,7 @@ export const AdminDashboard = () => {
                               setDraggedPropertyId(null);
                               setDragOverPropertyId(null);
                             }}
-                            className={`group transition-colors ${dragOverPropertyId === prop._id ? 'bg-white/10' : 'hover:bg-white/5'} ${!isReorderDisabled ? 'cursor-move' : ''}`}
+                            className={`group transition-colors ${dragOverPropertyId === prop._id ? 'bg-white/10' : 'hover:bg-white/5'} ${!isReorderDisabled ? 'cursor' : ''}`}
                           >
                             <td className="px-4 py-4">
                               <div
