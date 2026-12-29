@@ -1,0 +1,5 @@
+.DS_Store
+hdp-backend/
+hdp-backend-backup*/
+*.txt
+!hdp-frontend/public/robots.txt
