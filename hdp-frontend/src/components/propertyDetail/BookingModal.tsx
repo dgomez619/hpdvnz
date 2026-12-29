@@ -80,6 +80,7 @@ export const BookingModal = ({ isOpen, onClose, property, startDate, endDate, gu
         endDate,
         guests,
         totalPrice: calculatedTotal, // Using the accurate calculation
+        language: i18n.language === 'en' ? 'en' : 'es',
         turnstileToken,
         ...getPayload()
       })
