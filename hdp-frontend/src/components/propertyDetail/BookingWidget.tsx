@@ -34,8 +34,8 @@ export const BookingWidget = ({
 }: BookingWidgetProps) => {
     const { t, i18n } = useTranslation();
 
-    const cleaningFee = 40;
-    const serviceFee = 25;
+    const cleaningFee = 25;
+    const serviceFee = 0;
     const today = new Date();
     const minimumDate = [
         today.getFullYear(),
