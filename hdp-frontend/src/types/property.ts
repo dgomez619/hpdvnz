@@ -21,6 +21,8 @@ export interface Property {
   pricePerNight: number | null;
   // When true the price is hidden and guests are asked to contact us.
   priceOnRequest?: boolean;
+  // Flat cleaning fee charged once per stay (defaults to 25 when omitted; 0 = none).
+  cleaningFee?: number;
   beds: number;
   baths: number;
   maxCapacity: number;

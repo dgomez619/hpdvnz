@@ -149,6 +149,8 @@ i18n
                         title: "Current Availability",
                         subtitle: "Find properties available today.",
                         filter_location: "Filter by Location",
+                        filter_type: "Filter by Type",
+                        all_types: "All types",
                         results_found: "Properties found",
                         no_results: "No properties found"
                     },
@@ -336,6 +338,8 @@ i18n
                         title: "Disponibilidad actual",
                         subtitle: "Encuentra las propiedades disponibles hoy.",
                         filter_location: "Filtrar por Ubicación",
+                        filter_type: "Filtrar por Tipo",
+                        all_types: "Todos los tipos",
                         results_found: "Propiedades encontradas",
                         no_results: "No se encontraron propiedades"
                     },

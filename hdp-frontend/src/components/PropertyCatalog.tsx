@@ -1,43 +1,65 @@
-import { useEffect, useState } from 'react';
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 import { PropertyCard } from './PropertyCard';
 import { PropertyCardSkeleton } from './common/PropertyCardSkeleton';
+import { FilterGroup } from './catalog/FilterGroup';
 import type { Property } from '../types/property';
+import {
+  buildFacetOptions,
+  filterProperties,
+  getCityKey,
+  getCityLabel,
+  getTypeKey,
+  getTypeLabel,
+  matchesCity,
+  matchesType,
+  normalize,
+} from '../utils/propertyFilters';
 
-// Locations are free text, so "Lecheria", "Lechería " and "lecheria, Anzoátegui" must collapse to one city.
-const normalize = (value: string) =>
-  value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
-const getCityLabel = (location: string) => location.split(',')[0].replace(/\s+/g, ' ').trim();
-
-// 2. Accept properties as a prop from App.tsx
+// Accept properties as a prop from App.tsx
 export const PropertyCatalog = ({ properties = [], isLoading = false }: { properties: Property[]; isLoading?: boolean }) => {
-  const { t } = useTranslation();
-  const [searchParams] = useSearchParams();
-  const selectedCity = searchParams.get('city') || t('search.placeholder_all_locations');
-  const [activeFilter, setActiveFilter] = useState(selectedCity);
+  const { t, i18n } = useTranslation();
+  const isEn = i18n.language === 'en';
+  const [searchParams, setSearchParams] = useSearchParams();
 
-  useEffect(() => {
-    setActiveFilter(selectedCity);
-  }, [selectedCity]);
+  // The URL is the single source of truth for filters (?city=Label&type=key), so filtered views are shareable.
+  const cityParam = searchParams.get('city')?.trim() || null;
+  const typeParam = searchParams.get('type')?.trim() || null;
 
-  // 3. Logic to filter based on real MongoDB data
-  const allLabel = t('search.placeholder_all_locations');
-  const isAllActive = activeFilter === allLabel;
-  const normalizedFilter = normalize(activeFilter);
-  const filteredProperties = isAllActive
-    ? properties
-    : properties.filter(p => normalize(p.location).includes(normalizedFilter));
+  // An unknown ?type= (e.g. a type no longer in use) is ignored rather than producing an empty catalog.
+  const knownTypeKeys = useMemo(() => new Set(properties.map(getTypeKey).filter(Boolean)), [properties]);
+  const activeType = typeParam && knownTypeKeys.has(typeParam) ? typeParam : null;
 
-  // 4. Generate dynamic filters based on what's actually in your DB
-  // Cities are de-duplicated by normalized name (case, accents, spacing, trailing region), keeping the first label seen
-  const cityMap = new Map<string, string>();
-  properties.forEach(p => {
-    const label = getCityLabel(p.location);
-    const key = normalize(label);
-    if (key && !cityMap.has(key)) cityMap.set(key, label);
-  });
-  const dynamicFilters = [allLabel, ...cityMap.values()];
+  // Each facet is scoped by the *other* active filter so its counts reflect what clicking it would show.
+  const cityScoped = useMemo(() => filterProperties(properties, { city: cityParam, type: null }), [properties, cityParam]);
+  const typeScoped = useMemo(() => filterProperties(properties, { city: null, type: activeType }), [properties, activeType]);
+  const filteredProperties = useMemo(
+    () => filterProperties(properties, { city: cityParam, type: activeType }),
+    [properties, cityParam, activeType],
+  );
+
+  // Options are generated from what's actually in the DB, so new cities/types appear automatically.
+  const cityOptions = useMemo(
+    () => buildFacetOptions(properties, getCityKey, (p) => getCityLabel(p.location), typeScoped, (p, o) => matchesCity(p, o.label)),
+    [properties, typeScoped],
+  );
+  const typeOptions = useMemo(
+    () => buildFacetOptions(properties, getTypeKey, (p) => getTypeLabel(p, isEn), cityScoped, (p, o) => matchesType(p, o.key)),
+    [properties, cityScoped, isEn],
+  );
+
+  const updateParam = (name: 'city' | 'type', value: string | null) => {
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        if (value) next.set(name, value);
+        else next.delete(name);
+        return next;
+      },
+      { replace: true },
+    );
+  };
 
   return (
     <div className="min-h-screen bg-white pt-32 pb-20">
@@ -56,44 +78,26 @@ export const PropertyCatalog = ({ properties = [], isLoading = false }: { proper
 
           {/* Sidebar for dynamic filters */}
           <aside className="w-full shrink-0 xl:sticky xl:top-28 xl:w-72 xl:self-start">
-            <section
-              aria-labelledby="location-filter-heading"
-              className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 shadow-sm sm:p-5"
-            >
-              <div className="mb-4 flex items-center justify-between gap-3">
-                <h3
-                  id="location-filter-heading"
-                  className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500"
-                >
-                  {t('catalog.filter_location')}
-                </h3>
-                <span className="rounded-full bg-white px-2.5 py-1 text-[10px] font-bold text-slate-400 shadow-sm">
-                  {properties.length}
-                </span>
-              </div>
-
-              <div className="flex max-h-44 gap-2 overflow-x-auto pb-1 xl:max-h-none xl:flex-col xl:overflow-visible xl:pb-0">
-                {dynamicFilters.map((city) => {
-                  const isActive = city === allLabel ? isAllActive : normalize(activeFilter) === normalize(city);
-
-                  return (
-                    <button
-                      key={city}
-                      type="button"
-                      aria-pressed={isActive}
-                      onClick={() => setActiveFilter(city)}
-                      className={`whitespace-nowrap rounded-xl px-3 py-2 text-left text-sm font-medium transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2 xl:w-full ${
-                        isActive
-                          ? 'bg-slate-900 text-white shadow-md shadow-slate-900/15'
-                          : 'bg-white text-slate-600 shadow-sm hover:bg-slate-100 hover:text-slate-900'
-                      }`}
-                    >
-                      {city}
-                    </button>
-                  );
-                })}
-              </div>
-            </section>
+            <div className="flex flex-col gap-6">
+              <FilterGroup
+                id="location-filter"
+                title={t('catalog.filter_location')}
+                allLabel={t('search.placeholder_all_locations')}
+                total={typeScoped.length}
+                options={cityOptions}
+                activeKey={cityParam ? normalize(cityParam) : null}
+                onSelect={(option) => updateParam('city', option?.label ?? null)}
+              />
+              <FilterGroup
+                id="type-filter"
+                title={t('catalog.filter_type')}
+                allLabel={t('catalog.all_types')}
+                total={cityScoped.length}
+                options={typeOptions}
+                activeKey={activeType}
+                onSelect={(option) => updateParam('type', option?.key ?? null)}
+              />
+            </div>
           </aside>
 
           <main className="flex-1">

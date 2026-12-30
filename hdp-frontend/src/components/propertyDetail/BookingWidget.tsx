@@ -34,7 +34,7 @@ export const BookingWidget = ({
 }: BookingWidgetProps) => {
     const { t, i18n } = useTranslation();
 
-    const cleaningFee = 25;
+    const cleaningFee = property.cleaningFee ?? 25;
     const serviceFee = 0;
     const today = new Date();
     const minimumDate = [
@@ -161,10 +161,12 @@ export const BookingWidget = ({
                 </div>
                 {numberOfNights > 0 ? (
                     <>
-                        <div className="flex justify-between text-slate-600 text-sm">
-                            <span className="underline">{t('booking.cleaning_fee')}</span>
-                            <span>${cleaningFee}</span>
-                        </div>
+                        {cleaningFee > 0 ? (
+                            <div className="flex justify-between text-slate-600 text-sm">
+                                <span className="underline">{t('booking.cleaning_fee')}</span>
+                                <span>${cleaningFee}</span>
+                            </div>
+                        ) : null}
                         <div className="flex justify-between text-slate-600 text-sm">
                             <span className="underline">{t('booking.service_fee')}</span>
                             <span>${serviceFee}</span>
