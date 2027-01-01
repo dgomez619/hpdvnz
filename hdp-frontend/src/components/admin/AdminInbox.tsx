@@ -132,30 +132,35 @@ const getWhatsAppHref = (whatsapp: string) => {
   return `https://wa.me/${sanitizedPhone}`;
 };
 
-export const AdminInbox = () => {
+interface AdminInboxProps {
+  onPendingCountChange?: (count: number) => void;
+}
+
+export const AdminInbox = ({ onPendingCountChange }: AdminInboxProps) => {
   const [requests, setRequests] = useState<BookingRequest[]>([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<StatusFilter>('all');
   const [forwardTarget, setForwardTarget] = useState<BookingRequest | null>(null);
   const closeForward = useCallback(() => setForwardTarget(null), []);
 
-  const fetchBookings = async () => {
+  const fetchBookings = useCallback(async () => {
     try {
       const res = await fetch(`${import.meta.env.VITE_API_URL}/api/bookings`, {
         headers: { 'x-auth-token': localStorage.getItem('adminToken') || '' }
       });
       const data: BookingRequest[] = await res.json();
       setRequests(data);
+      onPendingCountChange?.(data.filter((req) => req.status === 'pending').length);
     } catch (err) {
       console.error('Error fetching bookings:', err);
     } finally {
       setLoading(false);
     }
-  };
+  }, [onPendingCountChange]);
 
   useEffect(() => {
     fetchBookings();
-  }, []);
+  }, [fetchBookings]);
 
   const handleStatusChange = async (id: string, status: BookingStatus) => {
     await fetch(`${import.meta.env.VITE_API_URL}/api/bookings/${id}`, {

@@ -74,11 +74,11 @@ export const PropertyCatalog = ({ properties = [], isLoading = false }: { proper
           </p>
         </header>
 
-        <div className="flex flex-col gap-12 xl:flex-row">
+        <div className="flex flex-col gap-6 xl:flex-row xl:gap-12">
 
           {/* Sidebar for dynamic filters */}
           <aside className="w-full shrink-0 xl:sticky xl:top-28 xl:w-72 xl:self-start">
-            <div className="flex flex-col gap-6">
+            <div className="divide-y divide-slate-200/70 overflow-hidden rounded-xl border border-slate-200/80 bg-slate-50/60 xl:flex xl:flex-col xl:gap-6 xl:divide-y-0 xl:overflow-visible xl:rounded-none xl:border-0 xl:bg-transparent">
               <FilterGroup
                 id="location-filter"
                 title={t('catalog.filter_location')}

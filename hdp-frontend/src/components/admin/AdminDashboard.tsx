@@ -48,6 +48,7 @@ export const AdminDashboard = () => {
   
   const [properties, setProperties] = useState<Property[]>([]);
   const [services, setServices] = useState<Service[]>([]);
+  const [pendingMessagesCount, setPendingMessagesCount] = useState<number | null>(null);
   const [isLoading, setIsLoading] = useState(true); // Restored
   const [isSyncing, setIsSyncing] = useState(false);
   const [searchTerm, setSearchTerm] = useState(''); // Restored
@@ -106,10 +107,25 @@ export const AdminDashboard = () => {
     }
   }, [API_BASE]);
 
+  const fetchPendingMessagesCount = useCallback(async () => {
+    try {
+      const token = localStorage.getItem('adminToken');
+      const response = await fetch(`${API_BASE}/api/bookings/pending-count`, {
+        headers: { 'x-auth-token': token || '' }
+      });
+      if (!response.ok) throw new Error('Unable to fetch pending messages count');
+      const data: { count?: number } = await response.json();
+      setPendingMessagesCount(typeof data.count === 'number' ? data.count : 0);
+    } catch (error) {
+      console.error("Error fetching pending messages count:", error);
+    }
+  }, [API_BASE]);
+
   useEffect(() => {
     fetchProperties();
     fetchServices();
-  }, [fetchProperties, fetchServices]);
+    fetchPendingMessagesCount();
+  }, [fetchProperties, fetchServices, fetchPendingMessagesCount]);
 
   const handleSyncAll = async () => {
     try {
@@ -318,7 +334,12 @@ export const AdminDashboard = () => {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-10">
               <StatCard label="Propiedades Activas" value={properties.length.toString()} />
               <StatCard label="Sincronización iCal" value="Activa" subValue="Todo al día" />
-              <StatCard label="Mensajes Pendientes" value="3" />
+              <StatCard
+                label="Mensajes Pendientes"
+                value={pendingMessagesCount === null ? '…' : pendingMessagesCount.toString()}
+                subValue="Ver mensajes"
+                onClick={() => setActiveTab('inbox')}
+              />
             </div>
           {/* PROPERTY TABLE */}
             <div className="bg-[#111114] rounded-2xl border border-white/5 overflow-hidden">
@@ -422,7 +443,7 @@ export const AdminDashboard = () => {
         )}
 
         {/* TAB: INBOX */}
-        {activeTab === 'inbox' && <AdminInbox />}
+        {activeTab === 'inbox' && <AdminInbox onPendingCountChange={setPendingMessagesCount} />}
 
         {/* TAB: EXPERIENCES */}
         {activeTab === 'experiences' && (
@@ -530,12 +551,32 @@ const SidebarLink = ({ icon, label, active, onClick }: { icon: React.ReactNode, 
   </button>
 );
 
-const StatCard = ({ label, value, subValue }: { label: string, value: string, subValue?: string }) => (
-  <div className="bg-[#111114] p-6 rounded-2xl border border-white/5">
-    <p className="text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-2 truncate">{label}</p>
-    <div className="flex items-baseline gap-2">
-      <h4 className="text-2xl font-display text-white">{value}</h4>
-      {subValue && <span className="text-[10px] text-slate-600 italic truncate">{subValue}</span>}
+const StatCard = ({ label, value, subValue, onClick }: { label: string, value: string, subValue?: string, onClick?: () => void }) => {
+  const content = (
+    <>
+      <p className="text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-2 truncate">{label}</p>
+      <div className="flex items-baseline gap-2">
+        <h4 className="text-2xl font-display text-white">{value}</h4>
+        {subValue && <span className="text-[10px] text-slate-600 italic truncate">{subValue}</span>}
+      </div>
+    </>
+  );
+
+  if (onClick) {
+    return (
+      <button
+        type="button"
+        onClick={onClick}
+        className="w-full text-left bg-[#111114] p-6 rounded-2xl border border-white/5 transition-colors hover:border-white/20 hover:bg-white/[0.04] cursor-pointer"
+      >
+        {content}
+      </button>
+    );
+  }
+
+  return (
+    <div className="bg-[#111114] p-6 rounded-2xl border border-white/5">
+      {content}
     </div>
-  </div>
-);
+  );
+};
